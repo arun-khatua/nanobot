@@ -632,6 +632,16 @@ def test_guard_allow_patterns_allow_multiple_matching_segments():
     assert result is None
 
 
+def test_deny_and_allow_patterns_with_uppercase_letters():
+    deny_tool = ExecTool(deny_patterns=[r"\bDROP\s+TABLE\b"])
+    assert deny_tool._guard_command("DROP TABLE users", "/tmp") is not None
+    assert deny_tool._guard_command("drop table users", "/tmp") is not None
+
+    allow_tool = ExecTool(allow_patterns=[r"echo\s+Hello"])
+    assert allow_tool._guard_command("echo Hello", "/tmp") is None
+    assert allow_tool._guard_command("ECHO hello", "/tmp") is None
+
+
 _UNIX_ONLY = pytest.mark.skipif(sys.platform == "win32", reason="Unix shell commands")
 
 
